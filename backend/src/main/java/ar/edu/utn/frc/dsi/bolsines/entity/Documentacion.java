@@ -1,0 +1,122 @@
+package ar.edu.utn.frc.dsi.bolsines.entity;
+
+import ar.edu.utn.frc.dsi.bolsines.state.EstadoDocumentacion;
+import ar.edu.utn.frc.dsi.bolsines.state.EstadoDocumentacionConverter;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Patrón State · rol <<Context>>. Conserva todos sus atributos y métodos del dominio y agrega
+ * estadoActual. Los eventos de la máquina de estados se delegan en el estado actual.
+ */
+@Entity
+public class Documentacion {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String asunto;
+    private LocalDateTime fechaPase;
+    private Integer numero;
+
+    @ManyToOne
+    private TipoDocumento tipoDocumento;
+
+    @ManyToOne
+    private ComisionMedica cmOrigen;
+
+    @Convert(converter = EstadoDocumentacionConverter.class)
+    private EstadoDocumentacion estadoActual;
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "documentacion_id")
+    @OrderBy("fechaHoraInicio ASC, id ASC")
+    private List<CambioEstadoDocumentacion> cambioEstado = new ArrayList<>();
+
+    protected Documentacion() {
+    }
+
+    public Documentacion(Integer numero, String asunto, LocalDateTime fechaPase, TipoDocumento tipoDocumento,
+                         ComisionMedica cmOrigen) {
+        this.numero = numero;
+        this.asunto = asunto;
+        this.fechaPase = fechaPase;
+        this.tipoDocumento = tipoDocumento;
+        this.cmOrigen = cmOrigen;
+    }
+
+    // ---------------------------------------------------------------- Eventos (delegan en el estado)
+
+    public void aceptar(LocalDateTime fechaHora) {
+        estadoActual.aceptar(this, cambioEstado, fechaHora);
+    }
+
+    public void noRecibir(LocalDateTime fechaHora) {
+        estadoActual.noRecibir(this, cambioEstado, fechaHora);
+    }
+
+    public void rechazar(LocalDateTime fechaHora) {
+        estadoActual.rechazar(this, cambioEstado, fechaHora);
+    }
+
+    public void redirigir(LocalDateTime fechaHora) {
+        estadoActual.redirigir(this, cambioEstado, fechaHora);
+    }
+
+    // ---------------------------------------------------------------- Los llama el estado concreto
+
+    public void agregarCambioEstado(CambioEstadoDocumentacion cambioEstado) {
+        this.cambioEstado.add(cambioEstado);
+    }
+
+    public void setEstado(EstadoDocumentacion estado) {
+        this.estadoActual = estado;
+    }
+
+    // ---------------------------------------------------------------- Consultas
+
+    public String getAsunto() {
+        return asunto;
+    }
+
+    public String getDatosDocumentacion() {
+        return "N° " + numero + " - " + asunto + " (" + mostrarTipoDocumentacion() + ")";
+    }
+
+    public String mostrarTipoDocumentacion() {
+        return tipoDocumento.getNombre();
+    }
+
+    public Integer getNumero() {
+        return numero;
+    }
+
+    public ComisionMedica getCmOrigen() {
+        return cmOrigen;
+    }
+
+    public EstadoDocumentacion getEstadoActual() {
+        return estadoActual;
+    }
+
+    public String getNombreEstadoActual() {
+        return estadoActual.getNombre();
+    }
+
+    public List<CambioEstadoDocumentacion> getCambioEstado() {
+        return cambioEstado;
+    }
+}

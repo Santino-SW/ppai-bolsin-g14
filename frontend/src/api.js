@@ -1,0 +1,31 @@
+// Acceso a la API del backend. Cada función corresponde a un mensaje EB -> Pantalla del CU 28.
+
+async function llamar(ruta, cuerpo, metodo = 'POST') {
+  let respuesta
+  try {
+    respuesta = await fetch(`/api${ruta}`, {
+      method: metodo,
+      headers: { 'Content-Type': 'application/json' },
+      body: metodo === 'GET' ? undefined : JSON.stringify(cuerpo ?? {}),
+    })
+  } catch {
+    throw new Error('No se pudo conectar con el servidor. Verifique que el backend esté en ejecución.')
+  }
+  const datos = await respuesta.json().catch(() => null)
+  if (!respuesta.ok) {
+    throw new Error(datos?.mensaje ?? datos?.message ?? 'Ocurrió un error inesperado.')
+  }
+  return datos
+}
+
+export const api = {
+  iniciar: (codigoCM) => llamar('/recepcion-bolsin/iniciar', { codigoCM }),
+  filtrar: (numeroPrecinto, cmOrigen) => llamar('/recepcion-bolsin/filtrar', { numeroPrecinto, cmOrigen }),
+  seleccionarBolsin: (numeroBolsin) => llamar('/recepcion-bolsin/seleccionar-bolsin', { numeroBolsin }),
+  seleccionarOpcion: (opcion, numerosDocumentacion, areaDestino) =>
+    llamar('/recepcion-bolsin/seleccionar-opcion', { opcion, numerosDocumentacion, areaDestino }),
+  confirmar: (confirma) => llamar(confirma ? '/recepcion-bolsin/confirmar' : '/recepcion-bolsin/no-confirmar'),
+  cancelar: () => llamar('/recepcion-bolsin/cancelar'),
+  comisiones: () => llamar('/demo/comisiones', null, 'GET'),
+  reiniciarDatos: () => llamar('/demo/reiniciar-datos'),
+}
