@@ -53,34 +53,34 @@ public class Remito {
     }
 
     /** A3: la documentación marcada no se recibió; el resto se acepta. */
-    public void actualizarEstadoDocNoRecibida(List<Integer> noRecibidas, LocalDateTime fechaHora) {
+    public void actualizarEstadoDocNoRecibida(List<Integer> noRecibidas, LocalDateTime fechaActual) {
         for (DetalleRemito detalle : detalleRemito) {
             if (detalle.esDeAlgunaDocumentacion(noRecibidas)) {
-                detalle.noRecibirDocumentacion(fechaHora);
+                detalle.noRecibirDocumentacion(fechaActual);
             } else {
-                detalle.aceptarDocumentacion(fechaHora);
+                detalle.aceptarDocumentacion(fechaActual);
             }
         }
     }
 
     /** A4: la documentación marcada no corresponde al destino; el resto se acepta. */
-    public void actualizarEstadoDocRechazada(List<Integer> rechazadas, LocalDateTime fechaHora) {
+    public void actualizarEstadoDocRechazada(List<Integer> rechazadas, LocalDateTime fechaActual) {
         for (DetalleRemito detalle : detalleRemito) {
             if (detalle.esDeAlgunaDocumentacion(rechazadas)) {
-                detalle.rechazarDocumentacion(fechaHora);
+                detalle.rechazarDocumentacion(fechaActual);
             } else {
-                detalle.aceptarDocumentacion(fechaHora);
+                detalle.aceptarDocumentacion(fechaActual);
             }
         }
     }
 
     /** A5: la documentación marcada se redirige a un área de la CMC; el resto se acepta. */
-    public void actualizarEstadoDocParaRedirigir(List<Integer> aRedirigir, String area, LocalDateTime fechaHora) {
+    public void actualizarEstadoDocParaRedirigir(List<Integer> aRedirigir, String area, LocalDateTime fechaActual) {
         for (DetalleRemito detalle : detalleRemito) {
             if (detalle.esDeAlgunaDocumentacion(aRedirigir)) {
-                detalle.redirigirDocumentacion(fechaHora, area);
+                detalle.redirigirDocumentacion(fechaActual, area);
             } else {
-                detalle.aceptarDocumentacion(fechaHora);
+                detalle.aceptarDocumentacion(fechaActual);
             }
         }
     }

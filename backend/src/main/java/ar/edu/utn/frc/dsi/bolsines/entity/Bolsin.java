@@ -85,24 +85,24 @@ public class Bolsin {
     }
 
     /** A3: No se recibe toda la documentación. */
-    public void actualizarEstadoDocumentacionNoRecibida(List<Integer> noRecibidas, LocalDateTime fechaHora) {
+    public void actualizarEstadoDocumentacionNoRecibida(List<Integer> noRecibidas, LocalDateTime fechaActual) {
         for (Remito r : remito) {
-            r.actualizarEstadoDocNoRecibida(noRecibidas, fechaHora);
+            r.actualizarEstadoDocNoRecibida(noRecibidas, fechaActual);
         }
     }
 
     /** A4: Existe documentación que no corresponde al destino. */
-    public void actualizarEstadoDocumentacionRechazada(List<Integer> rechazadas, LocalDateTime fechaHora) {
+    public void actualizarEstadoDocumentacionRechazada(List<Integer> rechazadas, LocalDateTime fechaActual) {
         for (Remito r : remito) {
-            r.actualizarEstadoDocRechazada(rechazadas, fechaHora);
+            r.actualizarEstadoDocRechazada(rechazadas, fechaActual);
         }
     }
 
     /** A5: La documentación se debe redirigir a otra área. */
     public void actualizarEstadoDocumentacionParaRedirigir(List<Integer> aRedirigir, String area,
-                                                          LocalDateTime fechaHora) {
+                                                          LocalDateTime fechaActual) {
         for (Remito r : remito) {
-            r.actualizarEstadoDocParaRedirigir(aRedirigir, area, fechaHora);
+            r.actualizarEstadoDocParaRedirigir(aRedirigir, area, fechaActual);
         }
     }
 

@@ -35,19 +35,19 @@ public class DetalleRemito {
     }
 
     /** A3: la documentación no llegó en el bolsín. */
-    public void noRecibirDocumentacion(LocalDateTime fechaHora) {
-        documentacion.noRecibir(fechaHora);
+    public void noRecibirDocumentacion(LocalDateTime fechaActual) {
+        documentacion.noRecibir(fechaActual);
     }
 
     /** A4: la documentación no corresponde a la CM destino. */
-    public void rechazarDocumentacion(LocalDateTime fechaHora) {
-        documentacion.rechazar(fechaHora);
+    public void rechazarDocumentacion(LocalDateTime fechaActual) {
+        documentacion.rechazar(fechaActual);
     }
 
     /** A5: la documentación se redirige a un área de la CMC. */
-    public void redirigirDocumentacion(LocalDateTime fechaHora, String area) {
+    public void redirigirDocumentacion(LocalDateTime fechaActual, String area) {
         this.areaCMCDestino = area;
-        documentacion.redirigir(fechaHora);
+        documentacion.redirigir(fechaActual);
     }
 
     public boolean esDeAlgunaDocumentacion(List<Integer> numeros) {
