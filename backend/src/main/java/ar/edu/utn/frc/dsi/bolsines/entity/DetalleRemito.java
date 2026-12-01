@@ -30,8 +30,8 @@ public class DetalleRemito {
     }
 
     /** Flujo principal (diagrama de secuencia): delega en la documentación. */
-    public void aceptarDocumentacion(LocalDateTime fechaHora) {
-        documentacion.aceptar(fechaHora);
+    public void aceptarDocumentacion(LocalDateTime fechaActual) {
+        documentacion.aceptar(fechaActual);
     }
 
     /** A3: la documentación no llegó en el bolsín. */

@@ -20,33 +20,33 @@ public abstract class EstadoDocumentacion {
         this.nombre = nombre;
     }
 
-    public void aceptar(Documentacion documentacion, List<CambioEstadoDocumentacion> cambiosEstado,
-                        LocalDateTime fechaHora) {
+    public void aceptar(Documentacion documentacion, List<CambioEstadoDocumentacion> historialCambioEstado,
+                        LocalDateTime fechaActual) {
         throw transicionInvalida("aceptar");
     }
 
-    public void noRecibir(Documentacion documentacion, List<CambioEstadoDocumentacion> cambiosEstado,
-                          LocalDateTime fechaHora) {
+    public void noRecibir(Documentacion documentacion, List<CambioEstadoDocumentacion> historialCambioEstado,
+                          LocalDateTime fechaActual) {
         throw transicionInvalida("noRecibir");
     }
 
-    public void rechazar(Documentacion documentacion, List<CambioEstadoDocumentacion> cambiosEstado,
-                         LocalDateTime fechaHora) {
+    public void rechazar(Documentacion documentacion, List<CambioEstadoDocumentacion> historialCambioEstado,
+                         LocalDateTime fechaActual) {
         throw transicionInvalida("rechazar");
     }
 
-    public void redirigir(Documentacion documentacion, List<CambioEstadoDocumentacion> cambiosEstado,
-                          LocalDateTime fechaHora) {
+    public void redirigir(Documentacion documentacion, List<CambioEstadoDocumentacion> historialCambioEstado,
+                          LocalDateTime fechaActual) {
         throw transicionInvalida("redirigir");
     }
 
-    public void retomarRegistro(Documentacion documentacion, List<CambioEstadoDocumentacion> cambiosEstado,
-                                LocalDateTime fechaHora) {
+    public void retomarRegistro(Documentacion documentacion, List<CambioEstadoDocumentacion> historialCambioEstado,
+                                LocalDateTime fechaActual) {
         throw transicionInvalida("retomarRegistro");
     }
 
-    public void darDeBaja(Documentacion documentacion, List<CambioEstadoDocumentacion> cambiosEstado,
-                          LocalDateTime fechaHora) {
+    public void darDeBaja(Documentacion documentacion, List<CambioEstadoDocumentacion> historialCambioEstado,
+                          LocalDateTime fechaActual) {
         throw transicionInvalida("darDeBaja");
     }
 

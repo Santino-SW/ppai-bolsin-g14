@@ -246,17 +246,17 @@ public class GestorRecepcionBolsin {
 
     /**
      * Mensaje tomarConfirmacion() del diagrama de secuencia de diseño:
-     * getFechaHora() -> actualizarEstadoBolsin() -> actualizarEstadoRemito() -> actualizarEstadoDocumentacion().
+     * actualizarEstadoDocumentacion() (que empieza con getFechaHora()), y después
+     * actualizarEstadoBolsin() y actualizarEstadoRemito() con la misma fecha y hora.
      */
     @Transactional
     public ResultadoRecepcionResponse tomarConfirmacion() {
         this.bolsinSeleccionado = recuperarBolsinSeleccionado();
         validarOpcionSeleccionada();
 
-        this.fechaHoraActual = getFechaHora();
+        actualizarEstadoDocumentacion();
         actualizarEstadoBolsin();
         actualizarEstadoRemito();
-        actualizarEstadoDocumentacion();
         bolsinRepository.save(bolsinSeleccionado);
 
         List<NotificacionResponse> notificaciones = enviarNotificacion();
@@ -326,6 +326,7 @@ public class GestorRecepcionBolsin {
      * Bolsin -> Remito -> DetalleRemito -> Documentacion con el evento que corresponde.
      */
     private void actualizarEstadoDocumentacion() {
+        this.fechaHoraActual = getFechaHora();
         switch (opcionSeleccionada) {
             case OPCION_CONTENIDO_IGUAL ->
                     bolsinSeleccionado.actualizarEstadoDocumentacion(fechaHoraActual);

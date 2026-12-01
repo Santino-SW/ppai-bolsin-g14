@@ -78,9 +78,9 @@ public class Bolsin {
     // ---------------------------------------------------------------- Documentación (entra al State)
 
     /** Flujo principal: loop [mientras haya remitos] -> actualizarEstadoDoc(fecha). */
-    public void actualizarEstadoDocumentacion(LocalDateTime fechaHora) {
+    public void actualizarEstadoDocumentacion(LocalDateTime fechaActual) {
         for (Remito r : remito) {
-            r.actualizarEstadoDoc(fechaHora);
+            r.actualizarEstadoDoc(fechaActual);
         }
     }
 

@@ -23,7 +23,7 @@ class MaquinaEstadosDocumentacionTest {
     private Documentacion enBolsinEnviado() {
         Documentacion d = new Documentacion(1, "Expediente", AYER, new TipoDocumento("Expediente", "Exp"),
                 new ComisionMedica("CBA", "CM Córdoba", "", "", ""));
-        d.agregarCambioEstado(new CambioEstadoDocumentacion(AYER, new EnBolsinEnviado()));
+        d.agregarCambioEstado(new CambioEstadoDocumentacion(new EnBolsinEnviado(), AYER));
         d.setEstado(new EnBolsinEnviado());
         return d;
     }

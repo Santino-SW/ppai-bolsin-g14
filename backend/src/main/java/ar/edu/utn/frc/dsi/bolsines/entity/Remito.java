@@ -46,9 +46,9 @@ public class Remito {
     }
 
     /** Flujo principal: loop [mientras haya detalles de remito] -> aceptarDocumentacion(fecha). */
-    public void actualizarEstadoDoc(LocalDateTime fechaHora) {
+    public void actualizarEstadoDoc(LocalDateTime fechaActual) {
         for (DetalleRemito detalle : detalleRemito) {
-            detalle.aceptarDocumentacion(fechaHora);
+            detalle.aceptarDocumentacion(fechaActual);
         }
     }
 

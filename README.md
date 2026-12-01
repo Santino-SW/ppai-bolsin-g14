@@ -65,21 +65,23 @@ ORDER BY d.numero, c.id;
 ```
 PantallaRegistrarRecepcion.tomarConfirmacion()
  └─ GestorRecepcionBolsin.tomarConfirmacion()
-     ├─ getFechaHora()
-     ├─ actualizarEstadoBolsin()          Bolsin.actualizarEstado(estado, fecha)       (Estado del dominio, sin State)
-     ├─ actualizarEstadoRemito()          Remito.setEstado(estado)                     (Estado del dominio, sin State)
-     └─ actualizarEstadoDocumentacion()
-         └─ Bolsin.actualizarEstadoDocumentacion(fecha)
-             └─ loop remitos: Remito.actualizarEstadoDoc(fecha)
-                 └─ loop detalles: DetalleRemito.aceptarDocumentacion(fecha)
-                     └─ Documentacion.aceptar(fecha)
-                         └─ estadoActual.aceptar(this, cambioEstado, fecha)      ← EnBolsinEnviado
-                             ├─ buscarCambioEstadoActual(cambiosEstado)          (loop con sosActual())
-                             ├─ actual.setFechaHoraFin(fecha)
-                             ├─ crearProximoEstado()                             new RecibidaYAceptada()
-                             ├─ crearCambioEstado(fecha, estado)                 new CambioEstadoDocumentacion(...)
-                             ├─ documentacion.agregarCambioEstado(nuevo)
-                             └─ documentacion.setEstado(proximoEstado)
+     ├─ actualizarEstadoDocumentacion()
+     │   ├─ getFechaHora()
+     │   └─ Bolsin.actualizarEstadoDocumentacion(fechaActual)
+     │       └─ loop remitos: Remito.actualizarEstadoDoc(fechaActual)
+     │           └─ loop detalles: DetalleRemito.aceptarDocumentacion(fechaActual)
+     │               └─ Documentacion.aceptar(fechaActual)
+     │                   └─ estadoActual.aceptar(this, historialCambioEstado, fechaActual)   ← EnBolsinEnviado
+     │                       ├─ buscarCambioEstadoActualDocumentacion(historialCambioEstado, fechaActual)
+     │                       │   └─ *sosActual()
+     │                       ├─ actual.setFechaHoraFin(fechaActual)
+     │                       ├─ crearEstado()                                  new RecibidaYAceptada()
+     │                       ├─ crearCambioEstadoDocumentacion(estado, fechaHoraActual)
+     │                       │   └─ new CambioEstadoDocumentacion(estado, fechaHoraActual)
+     │                       ├─ documentacion.agregarCambioEstado(cambioEstado)
+     │                       └─ documentacion.setEstado(estado)
+     ├─ actualizarEstadoBolsin()     Bolsin.actualizarEstado(estado, fecha)   (Estado del dominio, sin State)
+     └─ actualizarEstadoRemito()     Remito.setEstado(estado)                 (Estado del dominio, sin State)
 ```
 
 Los flujos alternativos A3, A4 y A5 recorren la misma cadena (`Bolsin → Remito → DetalleRemito → Documentacion`) y a la documentación marcada le mandan `noRecibir`, `rechazar` o `redirigir`; `EnBolsinEnviado` los resuelve con el mismo patrón y crea `NoRecibida`, `RecibidaYRechazada` o `ParaRedirigir`.

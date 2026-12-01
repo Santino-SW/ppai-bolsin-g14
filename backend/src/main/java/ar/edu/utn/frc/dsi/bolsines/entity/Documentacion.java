@@ -60,20 +60,20 @@ public class Documentacion {
 
     // ---------------------------------------------------------------- Eventos (delegan en el estado)
 
-    public void aceptar(LocalDateTime fechaHora) {
-        estadoActual.aceptar(this, cambioEstado, fechaHora);
+    public void aceptar(LocalDateTime fechaActual) {
+        estadoActual.aceptar(this, cambioEstado, fechaActual);
     }
 
-    public void noRecibir(LocalDateTime fechaHora) {
-        estadoActual.noRecibir(this, cambioEstado, fechaHora);
+    public void noRecibir(LocalDateTime fechaActual) {
+        estadoActual.noRecibir(this, cambioEstado, fechaActual);
     }
 
-    public void rechazar(LocalDateTime fechaHora) {
-        estadoActual.rechazar(this, cambioEstado, fechaHora);
+    public void rechazar(LocalDateTime fechaActual) {
+        estadoActual.rechazar(this, cambioEstado, fechaActual);
     }
 
-    public void redirigir(LocalDateTime fechaHora) {
-        estadoActual.redirigir(this, cambioEstado, fechaHora);
+    public void redirigir(LocalDateTime fechaActual) {
+        estadoActual.redirigir(this, cambioEstado, fechaActual);
     }
 
     // ---------------------------------------------------------------- Los llama el estado concreto

@@ -17,29 +17,30 @@ public class ParaRedirigir extends EstadoDocumentacion {
     }
 
     @Override
-    public void aceptar(Documentacion documentacion, List<CambioEstadoDocumentacion> cambiosEstado,
-            LocalDateTime fechaHora) {
-        CambioEstadoDocumentacion actual = buscarCambioEstadoActual(cambiosEstado);
-        actual.setFechaHoraFin(fechaHora);
+    public void aceptar(Documentacion documentacion, List<CambioEstadoDocumentacion> historialCambioEstado,
+            LocalDateTime fechaActual) {
+        CambioEstadoDocumentacion actual = buscarCambioEstadoActualDocumentacion(historialCambioEstado, fechaActual);
+        actual.setFechaHoraFin(fechaActual);
         EstadoDocumentacion proximoEstado = crearEstadoRecibidaYAceptada();
-        CambioEstadoDocumentacion nuevo = crearCambioEstado(fechaHora, proximoEstado);
+        CambioEstadoDocumentacion nuevo = crearCambioEstadoDocumentacion(proximoEstado, fechaActual);
         documentacion.agregarCambioEstado(nuevo);
         documentacion.setEstado(proximoEstado);
     }
 
     @Override
-    public void rechazar(Documentacion documentacion, List<CambioEstadoDocumentacion> cambiosEstado,
-            LocalDateTime fechaHora) {
-        CambioEstadoDocumentacion actual = buscarCambioEstadoActual(cambiosEstado);
-        actual.setFechaHoraFin(fechaHora);
+    public void rechazar(Documentacion documentacion, List<CambioEstadoDocumentacion> historialCambioEstado,
+            LocalDateTime fechaActual) {
+        CambioEstadoDocumentacion actual = buscarCambioEstadoActualDocumentacion(historialCambioEstado, fechaActual);
+        actual.setFechaHoraFin(fechaActual);
         EstadoDocumentacion proximoEstado = crearEstadoRecibidaYRechazada();
-        CambioEstadoDocumentacion nuevo = crearCambioEstado(fechaHora, proximoEstado);
+        CambioEstadoDocumentacion nuevo = crearCambioEstadoDocumentacion(proximoEstado, fechaActual);
         documentacion.agregarCambioEstado(nuevo);
         documentacion.setEstado(proximoEstado);
     }
 
-    private CambioEstadoDocumentacion buscarCambioEstadoActual(List<CambioEstadoDocumentacion> cambiosEstado) {
-        for (CambioEstadoDocumentacion cambioEstado : cambiosEstado) {
+    private CambioEstadoDocumentacion buscarCambioEstadoActualDocumentacion(
+            List<CambioEstadoDocumentacion> historialCambioEstado, LocalDateTime fechaActual) {
+        for (CambioEstadoDocumentacion cambioEstado : historialCambioEstado) {
             if (cambioEstado.sosActual()) {
                 return cambioEstado;
             }
@@ -47,8 +48,9 @@ public class ParaRedirigir extends EstadoDocumentacion {
         throw new IllegalStateException("La documentación no tiene un cambio de estado actual.");
     }
 
-    private CambioEstadoDocumentacion crearCambioEstado(LocalDateTime fechaHora, EstadoDocumentacion estado) {
-        return new CambioEstadoDocumentacion(fechaHora, estado);
+    private CambioEstadoDocumentacion crearCambioEstadoDocumentacion(EstadoDocumentacion estado,
+            LocalDateTime fechaHoraActual) {
+        return new CambioEstadoDocumentacion(estado, fechaHoraActual);
     }
 
     private EstadoDocumentacion crearEstadoRecibidaYAceptada() {

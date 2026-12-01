@@ -225,7 +225,7 @@ public class DatosIniciales implements CommandLineRunner {
 
     private void historial(Documentacion documentacion, EstadoDocumentacion estado, LocalDateTime inicio,
                            LocalDateTime fin) {
-        CambioEstadoDocumentacion cambio = new CambioEstadoDocumentacion(inicio, estado);
+        CambioEstadoDocumentacion cambio = new CambioEstadoDocumentacion(estado, inicio);
         cambio.setFechaHoraFin(fin);
         documentacion.agregarCambioEstado(cambio);
         documentacion.setEstado(estado);
