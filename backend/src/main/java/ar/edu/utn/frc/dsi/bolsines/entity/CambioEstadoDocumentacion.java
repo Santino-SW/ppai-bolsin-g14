@@ -36,8 +36,8 @@ public class CambioEstadoDocumentacion {
         return fechaHoraFin == null;
     }
 
-    public void setFechaHoraFin(LocalDateTime fechaHoraFin) {
-        this.fechaHoraFin = fechaHoraFin;
+    public void setFechaHoraFin(LocalDateTime fechaActual) {
+        this.fechaHoraFin = fechaActual;
     }
 
     public EstadoDocumentacion getEstado() {
