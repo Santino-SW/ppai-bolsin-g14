@@ -44,7 +44,7 @@ public class Documentacion {
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "documentacion_id")
     @OrderBy("fechaHoraInicio ASC, id ASC")
-    private List<CambioEstadoDocumentacion> cambioEstado = new ArrayList<>();
+    private List<CambioEstadoDocumentacion> historialCambioEstado = new ArrayList<>();
 
     protected Documentacion() {
     }
@@ -61,25 +61,25 @@ public class Documentacion {
     // ---------------------------------------------------------------- Eventos (delegan en el estado)
 
     public void aceptar(LocalDateTime fechaActual) {
-        estadoActual.aceptar(this, cambioEstado, fechaActual);
+        estadoActual.aceptar(this, historialCambioEstado, fechaActual);
     }
 
     public void noRecibir(LocalDateTime fechaActual) {
-        estadoActual.noRecibir(this, cambioEstado, fechaActual);
+        estadoActual.noRecibir(this, historialCambioEstado, fechaActual);
     }
 
     public void rechazar(LocalDateTime fechaActual) {
-        estadoActual.rechazar(this, cambioEstado, fechaActual);
+        estadoActual.rechazar(this, historialCambioEstado, fechaActual);
     }
 
     public void redirigir(LocalDateTime fechaActual) {
-        estadoActual.redirigir(this, cambioEstado, fechaActual);
+        estadoActual.redirigir(this, historialCambioEstado, fechaActual);
     }
 
     // ---------------------------------------------------------------- Los llama el estado concreto
 
     public void agregarCambioEstado(CambioEstadoDocumentacion cambioEstado) {
-        this.cambioEstado.add(cambioEstado);
+        this.historialCambioEstado.add(cambioEstado);
     }
 
     public void setEstado(EstadoDocumentacion estado) {
@@ -116,7 +116,7 @@ public class Documentacion {
         return estadoActual.getNombre();
     }
 
-    public List<CambioEstadoDocumentacion> getCambioEstado() {
-        return cambioEstado;
+    public List<CambioEstadoDocumentacion> getHistorialCambioEstado() {
+        return historialCambioEstado;
     }
 }

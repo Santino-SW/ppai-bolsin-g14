@@ -29,7 +29,7 @@ class MaquinaEstadosDocumentacionTest {
     }
 
     private void verificarHistorial(Documentacion d, Class<? extends EstadoDocumentacion> esperado) {
-        List<CambioEstadoDocumentacion> historial = d.getCambioEstado();
+        List<CambioEstadoDocumentacion> historial = d.getHistorialCambioEstado();
         assertEquals(2, historial.size());
         assertEquals(AHORA, historial.get(0).getFechaHoraFin(), "se cierra el cambio de estado anterior");
         assertInstanceOf(esperado, historial.get(1).getEstado());
@@ -78,13 +78,13 @@ class MaquinaEstadosDocumentacionTest {
     void transicionesDeCU31_desdeEstadosDelCU28() {
         Documentacion d = enBolsinEnviado();
         d.noRecibir(AHORA);
-        d.getEstadoActual().retomarRegistro(d, d.getCambioEstado(), AHORA.plusDays(1));
+        d.getEstadoActual().retomarRegistro(d, d.getHistorialCambioEstado(), AHORA.plusDays(1));
         assertInstanceOf(Registrada.class, d.getEstadoActual());
 
         Documentacion r = enBolsinEnviado();
         r.redirigir(AHORA);
-        r.getEstadoActual().aceptar(r, r.getCambioEstado(), AHORA.plusDays(1));
+        r.getEstadoActual().aceptar(r, r.getHistorialCambioEstado(), AHORA.plusDays(1));
         assertInstanceOf(RecibidaYAceptada.class, r.getEstadoActual());
-        assertEquals(3, r.getCambioEstado().size());
+        assertEquals(3, r.getHistorialCambioEstado().size());
     }
 }

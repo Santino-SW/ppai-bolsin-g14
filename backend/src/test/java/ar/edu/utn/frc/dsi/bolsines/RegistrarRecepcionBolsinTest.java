@@ -60,7 +60,7 @@ class RegistrarRecepcionBolsinTest {
                 for (DetalleRemito d : r.getDetalleRemito()) {
                     estados.put("doc " + d.getDocumentacion().getNumero(), d.getDocumentacion().getNombreEstadoActual());
                     estados.put("historial " + d.getDocumentacion().getNumero(),
-                            String.valueOf(d.getDocumentacion().getCambioEstado().size()));
+                            String.valueOf(d.getDocumentacion().getHistorialCambioEstado().size()));
                 }
             }
             return estados;
