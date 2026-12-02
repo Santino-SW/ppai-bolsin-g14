@@ -21,10 +21,10 @@ public class ParaRedirigir extends EstadoDocumentacion {
             LocalDateTime fechaActual) {
         CambioEstadoDocumentacion actual = buscarCambioEstadoActualDocumentacion(historialCambioEstado, fechaActual);
         actual.setFechaHoraFin(fechaActual);
-        EstadoDocumentacion proximoEstado = crearEstadoRecibidaYAceptada();
-        CambioEstadoDocumentacion nuevo = crearCambioEstadoDocumentacion(proximoEstado, fechaActual);
+        EstadoDocumentacion estado = crearEstadoRecibidaYAceptada();
+        CambioEstadoDocumentacion nuevo = crearCambioEstadoDocumentacion(estado, fechaActual);
         documentacion.agregarCambioEstado(nuevo);
-        documentacion.setEstado(proximoEstado);
+        documentacion.setEstado(estado);
     }
 
     @Override
@@ -32,10 +32,10 @@ public class ParaRedirigir extends EstadoDocumentacion {
             LocalDateTime fechaActual) {
         CambioEstadoDocumentacion actual = buscarCambioEstadoActualDocumentacion(historialCambioEstado, fechaActual);
         actual.setFechaHoraFin(fechaActual);
-        EstadoDocumentacion proximoEstado = crearEstadoRecibidaYRechazada();
-        CambioEstadoDocumentacion nuevo = crearCambioEstadoDocumentacion(proximoEstado, fechaActual);
+        EstadoDocumentacion estado = crearEstadoRecibidaYRechazada();
+        CambioEstadoDocumentacion nuevo = crearCambioEstadoDocumentacion(estado, fechaActual);
         documentacion.agregarCambioEstado(nuevo);
-        documentacion.setEstado(proximoEstado);
+        documentacion.setEstado(estado);
     }
 
     private CambioEstadoDocumentacion buscarCambioEstadoActualDocumentacion(

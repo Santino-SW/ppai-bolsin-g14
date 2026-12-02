@@ -27,8 +27,8 @@ public class CambioEstadoDocumentacion {
     protected CambioEstadoDocumentacion() {
     }
 
-    public CambioEstadoDocumentacion(EstadoDocumentacion estado, LocalDateTime fechaHoraInicio) {
-        this.fechaHoraInicio = fechaHoraInicio;
+    public CambioEstadoDocumentacion(EstadoDocumentacion estado, LocalDateTime fechaHoraActual) {
+        this.fechaHoraInicio = fechaHoraActual;
         this.estado = estado;
     }
 
@@ -36,8 +36,8 @@ public class CambioEstadoDocumentacion {
         return fechaHoraFin == null;
     }
 
-    public void setFechaHoraFin(LocalDateTime fechaHoraFin) {
-        this.fechaHoraFin = fechaHoraFin;
+    public void setFechaHoraFin(LocalDateTime fechaActual) {
+        this.fechaHoraFin = fechaActual;
     }
 
     public EstadoDocumentacion getEstado() {
