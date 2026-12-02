@@ -22,10 +22,10 @@ public class EnBolsinEnviado extends EstadoDocumentacion {
             LocalDateTime fechaActual) {
         CambioEstadoDocumentacion actual = buscarCambioEstadoActualDocumentacion(historialCambioEstado, fechaActual);
         actual.setFechaHoraFin(fechaActual);
-        EstadoDocumentacion proximoEstado = crearEstado();
-        CambioEstadoDocumentacion nuevo = crearCambioEstadoDocumentacion(proximoEstado, fechaActual);
+        EstadoDocumentacion estado = crearEstado();
+        CambioEstadoDocumentacion nuevo = crearCambioEstadoDocumentacion(estado, fechaActual);
         documentacion.agregarCambioEstado(nuevo);
-        documentacion.setEstado(proximoEstado);
+        documentacion.setEstado(estado);
     }
 
     @Override
@@ -33,10 +33,10 @@ public class EnBolsinEnviado extends EstadoDocumentacion {
             LocalDateTime fechaActual) {
         CambioEstadoDocumentacion actual = buscarCambioEstadoActualDocumentacion(historialCambioEstado, fechaActual);
         actual.setFechaHoraFin(fechaActual);
-        EstadoDocumentacion proximoEstado = crearEstadoNoRecibida();
-        CambioEstadoDocumentacion nuevo = crearCambioEstadoDocumentacion(proximoEstado, fechaActual);
+        EstadoDocumentacion estado = crearEstadoNoRecibida();
+        CambioEstadoDocumentacion nuevo = crearCambioEstadoDocumentacion(estado, fechaActual);
         documentacion.agregarCambioEstado(nuevo);
-        documentacion.setEstado(proximoEstado);
+        documentacion.setEstado(estado);
     }
 
     @Override
@@ -44,10 +44,10 @@ public class EnBolsinEnviado extends EstadoDocumentacion {
             LocalDateTime fechaActual) {
         CambioEstadoDocumentacion actual = buscarCambioEstadoActualDocumentacion(historialCambioEstado, fechaActual);
         actual.setFechaHoraFin(fechaActual);
-        EstadoDocumentacion proximoEstado = crearEstadoRecibidaYRechazada();
-        CambioEstadoDocumentacion nuevo = crearCambioEstadoDocumentacion(proximoEstado, fechaActual);
+        EstadoDocumentacion estado = crearEstadoRecibidaYRechazada();
+        CambioEstadoDocumentacion nuevo = crearCambioEstadoDocumentacion(estado, fechaActual);
         documentacion.agregarCambioEstado(nuevo);
-        documentacion.setEstado(proximoEstado);
+        documentacion.setEstado(estado);
     }
 
     @Override
@@ -55,10 +55,10 @@ public class EnBolsinEnviado extends EstadoDocumentacion {
             LocalDateTime fechaActual) {
         CambioEstadoDocumentacion actual = buscarCambioEstadoActualDocumentacion(historialCambioEstado, fechaActual);
         actual.setFechaHoraFin(fechaActual);
-        EstadoDocumentacion proximoEstado = crearEstadoParaRedirigir();
-        CambioEstadoDocumentacion nuevo = crearCambioEstadoDocumentacion(proximoEstado, fechaActual);
+        EstadoDocumentacion estado = crearEstadoParaRedirigir();
+        CambioEstadoDocumentacion nuevo = crearCambioEstadoDocumentacion(estado, fechaActual);
         documentacion.agregarCambioEstado(nuevo);
-        documentacion.setEstado(proximoEstado);
+        documentacion.setEstado(estado);
     }
 
     private CambioEstadoDocumentacion buscarCambioEstadoActualDocumentacion(

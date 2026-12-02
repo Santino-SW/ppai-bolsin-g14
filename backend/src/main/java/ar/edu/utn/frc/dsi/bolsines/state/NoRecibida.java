@@ -21,10 +21,10 @@ public class NoRecibida extends EstadoDocumentacion {
             LocalDateTime fechaActual) {
         CambioEstadoDocumentacion actual = buscarCambioEstadoActualDocumentacion(historialCambioEstado, fechaActual);
         actual.setFechaHoraFin(fechaActual);
-        EstadoDocumentacion proximoEstado = crearEstadoRegistrada();
-        CambioEstadoDocumentacion nuevo = crearCambioEstadoDocumentacion(proximoEstado, fechaActual);
+        EstadoDocumentacion estado = crearEstadoRegistrada();
+        CambioEstadoDocumentacion nuevo = crearCambioEstadoDocumentacion(estado, fechaActual);
         documentacion.agregarCambioEstado(nuevo);
-        documentacion.setEstado(proximoEstado);
+        documentacion.setEstado(estado);
     }
 
     @Override
@@ -32,10 +32,10 @@ public class NoRecibida extends EstadoDocumentacion {
             LocalDateTime fechaActual) {
         CambioEstadoDocumentacion actual = buscarCambioEstadoActualDocumentacion(historialCambioEstado, fechaActual);
         actual.setFechaHoraFin(fechaActual);
-        EstadoDocumentacion proximoEstado = crearEstadoDeBaja();
-        CambioEstadoDocumentacion nuevo = crearCambioEstadoDocumentacion(proximoEstado, fechaActual);
+        EstadoDocumentacion estado = crearEstadoDeBaja();
+        CambioEstadoDocumentacion nuevo = crearCambioEstadoDocumentacion(estado, fechaActual);
         documentacion.agregarCambioEstado(nuevo);
-        documentacion.setEstado(proximoEstado);
+        documentacion.setEstado(estado);
     }
 
     private CambioEstadoDocumentacion buscarCambioEstadoActualDocumentacion(
