@@ -1,13 +1,63 @@
 package ar.edu.utn.frc.dsi.bolsines.state;
 
+import ar.edu.utn.frc.dsi.bolsines.entity.CambioEstadoDocumentacion;
+import ar.edu.utn.frc.dsi.bolsines.entity.Documentacion;
+import ar.edu.utn.frc.dsi.bolsines.entity.Empleado;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
 /**
- * Patrón State · <<ConcreteState>>. No participa del CU 28: existe para registrar el historial de la
- * documentación y como destino de otras transiciones. Sus transiciones pertenecen a otros casos de uso
- * (CU 9, 15, 17, 19, 20, 21, 27) y siguen la misma estructura que EnBolsinEnviado.
+ * Patrón State · <<ConcreteState>>. Salen de acá: cancelarRemito (CU 17) y agregarABolsin (CU 19).
  */
 public class EnRemito extends EstadoDocumentacion {
 
     public EnRemito() {
         super("En remito");
+    }
+
+    @Override
+    public void cancelarRemito(Documentacion documentacion, List<CambioEstadoDocumentacion> historialCambioEstado,
+            LocalDateTime fechaActual, Empleado empleadoLogueado) {
+        CambioEstadoDocumentacion actual = buscarCambioEstadoActualDocumentacion(historialCambioEstado);
+        actual.setFechaHoraFin(fechaActual);
+        EstadoDocumentacion estado = crearEstadoRegistrada();
+        CambioEstadoDocumentacion nuevo = crearCambioEstadoDocumentacion(estado, fechaActual, empleadoLogueado);
+        documentacion.agregarCambioEstado(nuevo);
+        documentacion.setEstado(estado);
+    }
+
+    @Override
+    public void agregarABolsin(Documentacion documentacion, List<CambioEstadoDocumentacion> historialCambioEstado,
+            LocalDateTime fechaActual, Empleado empleadoLogueado) {
+        CambioEstadoDocumentacion actual = buscarCambioEstadoActualDocumentacion(historialCambioEstado);
+        actual.setFechaHoraFin(fechaActual);
+        EstadoDocumentacion estado = crearEstadoEnBolsinSaliente();
+        CambioEstadoDocumentacion nuevo = crearCambioEstadoDocumentacion(estado, fechaActual, empleadoLogueado);
+        documentacion.agregarCambioEstado(nuevo);
+        documentacion.setEstado(estado);
+    }
+
+    private CambioEstadoDocumentacion buscarCambioEstadoActualDocumentacion(
+            List<CambioEstadoDocumentacion> historialCambioEstado) {
+        for (CambioEstadoDocumentacion cambioEstado : historialCambioEstado) {
+            if (cambioEstado.sosActual()) {
+                return cambioEstado;
+            }
+        }
+        throw new IllegalStateException("La documentación no tiene un cambio de estado actual.");
+    }
+
+    private CambioEstadoDocumentacion crearCambioEstadoDocumentacion(EstadoDocumentacion estado,
+            LocalDateTime fechaHoraActual, Empleado empleadoLogueado) {
+        return new CambioEstadoDocumentacion(estado, fechaHoraActual, empleadoLogueado);
+    }
+
+    private EstadoDocumentacion crearEstadoRegistrada() {
+        return new Registrada();
+    }
+
+    private EstadoDocumentacion crearEstadoEnBolsinSaliente() {
+        return new EnBolsinSaliente();
     }
 }

@@ -35,7 +35,7 @@ Abrir http://localhost:5173.
 
 ## Guion para la defensa
 
-En el menú lateral, "CM del usuario logueado" simula la comisión médica del usuario que inició sesión.
+En el menú lateral, "Usuario logueado" simula el Encargado de Bolsines que inició sesión (uno por comisión médica: Laura Gómez en Córdoba, Martín Pérez en la Central, etc.). Queda registrado como responsable de cada cambio de estado. Si tenías una base creada con la versión anterior (sin Empleado), al arrancar se vuelven a cargar los datos de prueba.
 
 | CM | Bolsines enviados | Para mostrar |
 |---|---|---|
@@ -67,21 +67,23 @@ PantallaRegistrarRecepcion.tomarConfirmacion()
  └─ GestorRecepcionBolsin.tomarConfirmacion()
      ├─ actualizarEstadoDocumentacion()
      │   ├─ getFechaHora()
-     │   └─ Bolsin.actualizarEstadoDocumentacion(fechaActual)
-     │       └─ loop remitos: Remito.actualizarEstadoDoc(fechaActual)
-     │           └─ loop detalles: DetalleRemito.aceptarDocumentacion(fechaActual)
-     │               └─ Documentacion.aceptar(fechaActual)
-     │                   └─ estadoActual.aceptar(this, historialCambioEstado, fechaActual)   ← EnBolsinEnviado
-     │                       ├─ buscarCambioEstadoActualDocumentacion(historialCambioEstado, fechaActual)
+     │   └─ Bolsin.actualizarEstadoDocumentacion(fechaActual, empleadoLogueado)
+     │       └─ loop remitos: Remito.actualizarEstadoDoc(fechaActual, empleadoLogueado)
+     │           └─ loop detalles: DetalleRemito.aceptarDocumentacion(fechaActual, empleadoLogueado)
+     │               └─ Documentacion.aceptar(fechaActual, empleadoLogueado)
+     │                   └─ estadoActual.aceptar(this, historialCambioEstado, fechaActual, empleadoLogueado)  ← EnBolsinEnviado
+     │                       ├─ buscarCambioEstadoActualDocumentacion(historialCambioEstado)
      │                       │   └─ *sosActual()
      │                       ├─ actual.setFechaHoraFin(fechaActual)
      │                       ├─ crearEstado()                                  new RecibidaYAceptada()
-     │                       ├─ crearCambioEstadoDocumentacion(estado, fechaHoraActual)
-     │                       │   └─ new CambioEstadoDocumentacion(estado, fechaHoraActual)
+     │                       ├─ crearCambioEstadoDocumentacion(estado, fechaHoraActual, empleadoLogueado)
+     │                       │   └─ new CambioEstadoDocumentacion(estado, fechaHoraActual, empleadoLogueado)
      │                       ├─ documentacion.agregarCambioEstado(cambioEstado)
      │                       └─ documentacion.setEstado(estado)
-     ├─ actualizarEstadoBolsin()     Bolsin.actualizarEstado(estado, fecha)   (Estado del dominio, sin State)
-     └─ actualizarEstadoRemito()     Remito.setEstado(estado)                 (Estado del dominio, sin State)
+     ├─ actualizarEstadoBolsin()     Bolsin.actualizarEstado(estado, fecha, empleadoLogueado)   (Estado del dominio, sin State)
+     ├─ actualizarEstadoRemito()     Remito.setEstado(estado)                                   (Estado del dominio, sin State)
+     ├─ enviarNotificacion()         CU 29 (include)
+     └─ finCU()
 ```
 
 Los flujos alternativos A3, A4 y A5 recorren la misma cadena (`Bolsin → Remito → DetalleRemito → Documentacion`) y a la documentación marcada le mandan `noRecibir`, `rechazar` o `redirigir`; `EnBolsinEnviado` los resuelve con el mismo patrón y crea `NoRecibida`, `RecibidaYRechazada` o `ParaRedirigir`.
@@ -92,15 +94,15 @@ Los flujos alternativos A3, A4 y A5 recorren la misma cadena (`Bolsin → Remito
 |---|---|
 | `<<boundary>>` PantallaRegistrarRecepcion | `boundary/PantallaRegistrarRecepcion.java` (controller REST) + `frontend/src/App.jsx` |
 | `<<control>>` GestorRecepcionBolsin | `control/GestorRecepcionBolsin.java` |
-| `<<Context>>` Documentacion | `entity/Documentacion.java` (atributo `estadoActual`) |
-| `<<State>>` EstadoDocumentacion (abstracta, todos los métodos lanzan excepción) | `state/EstadoDocumentacion.java` |
+| `<<Context>>` Documentacion (los 11 eventos de la máquina de estados; `new()` la deja en Registrada) | `entity/Documentacion.java` (atributos `estadoActual` e `historialCambioEstado`) |
+| `<<State>>` EstadoDocumentacion (abstracta, declara los 11 métodos de la máquina de estados; por defecto lanzan excepción) | `state/EstadoDocumentacion.java` |
 | `<<ConcreteState>>` EnBolsinEnviado (aceptar, noRecibir, rechazar, redirigir) | `state/EnBolsinEnviado.java` |
 | `<<ConcreteState>>` ParaRedirigir (aceptar, rechazar) | `state/ParaRedirigir.java` |
 | `<<ConcreteState>>` NoRecibida, RecibidaYRechazada (retomarRegistro, darDeBaja) | `state/NoRecibida.java`, `state/RecibidaYRechazada.java` |
 | `<<ConcreteState>>` RecibidaYAceptada (sin transiciones) | `state/RecibidaYAceptada.java` |
-| Resto de estados (Registrada, EnRemito, EnBolsinSaliente, DeBaja), no participan del CU 28 | `state/` |
-| Historial: CambioEstadoDocumentacion | `entity/CambioEstadoDocumentacion.java` |
-| Bolsin, CambioEstadoBolsin, Remito, DetalleRemito, Estado, ComisionMedica, TipoDocumento | `entity/` |
+| `<<ConcreteState>>` Registrada (asignarARemito, darDeBaja), EnRemito (cancelarRemito, agregarABolsin), EnBolsinSaliente (quitarDeBolsin, registrarRetiro), DeBaja (sin transiciones); no participan del CU 28 | `state/` |
+| Historial: CambioEstadoDocumentacion (con `responsableCE: Empleado`) | `entity/CambioEstadoDocumentacion.java` |
+| Bolsin, CambioEstadoBolsin, Remito, DetalleRemito, Estado, ComisionMedica, TipoDocumento, Empleado | `entity/` |
 | Persistencia del estado (nombre ↔ objeto) | `state/EstadoDocumentacionConverter.java` |
 | Repositorios JPA | `repository/` |
 | Datos de prueba y endpoints de demo (fuera del CU) | `soporte/` |

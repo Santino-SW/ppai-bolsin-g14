@@ -213,7 +213,7 @@ export default function App() {
 
         <div className="demo">
           <span className="menu-titulo">Demostración</span>
-          <label htmlFor="selector-cm">CM del usuario logueado</label>
+          <label htmlFor="selector-cm">Usuario logueado</label>
           <select
             id="selector-cm"
             value={cmActiva}
@@ -223,7 +223,7 @@ export default function App() {
           >
             {comisiones.map((c) => (
               <option key={c.codigo} value={c.codigo}>
-                {c.nombre}
+                {c.empleado} · {c.nombre}
               </option>
             ))}
           </select>
@@ -248,10 +248,12 @@ export default function App() {
             )}
           </nav>
           <div className="usuario">
-            <span className="avatar" aria-hidden="true">EB</span>
+            <span className="avatar" aria-hidden="true">
+              {cmSeleccionada?.empleado ? cmSeleccionada.empleado.split(' ').map((p) => p[0]).join('') : 'EB'}
+            </span>
             <div>
-              <strong>Encargado de Bolsines</strong>
-              <small>{cmSeleccionada?.nombre ?? ''}</small>
+              <strong>{cmSeleccionada?.empleado ?? 'Encargado de Bolsines'}</strong>
+              <small>Encargado de Bolsines · {cmSeleccionada?.nombre ?? ''}</small>
             </div>
           </div>
         </header>
@@ -529,7 +531,8 @@ export default function App() {
                 <div>
                   <h1>{resultado.mensaje}</h1>
                   <p className="sub">
-                    Bolsín en estado <strong>Recibido en CM destino</strong> · Fecha y hora{' '}
+                    Bolsín en estado <strong>Recibido en CM destino</strong> · Responsable{' '}
+                    <strong>{resultado.responsable}</strong> · Fecha y hora{' '}
                     <span className="mono">{resultado.fechaHora}</span>
                   </p>
                 </div>
