@@ -136,6 +136,21 @@ class MaquinaEstadosDocumentacionTest {
         p.redirigir(AHORA, encargado);
         p.aceptar(DESPUES, encargado);
         verificarUltimoCambio(p, RecibidaYAceptada.class, DESPUES, encargado);
+
+        Documentacion n2 = enBolsinEnviado();
+        n2.noRecibir(AHORA, encargado);
+        n2.darDeBaja(DESPUES, origen);
+        verificarUltimoCambio(n2, DeBaja.class, DESPUES, origen);
+
+        Documentacion r2 = enBolsinEnviado();
+        r2.rechazar(AHORA, encargado);
+        r2.retomarRegistro(DESPUES, origen);
+        verificarUltimoCambio(r2, Registrada.class, DESPUES, origen);
+
+        Documentacion p2 = enBolsinEnviado();
+        p2.redirigir(AHORA, encargado);
+        p2.rechazar(DESPUES, encargado);
+        verificarUltimoCambio(p2, RecibidaYRechazada.class, DESPUES, encargado);
     }
 
     @Test
