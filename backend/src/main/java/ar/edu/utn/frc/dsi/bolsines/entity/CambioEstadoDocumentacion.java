@@ -7,6 +7,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
 
 import java.time.LocalDateTime;
 
@@ -24,12 +25,17 @@ public class CambioEstadoDocumentacion {
     @Convert(converter = EstadoDocumentacionConverter.class)
     private EstadoDocumentacion estado;
 
+    @ManyToOne
+    private Empleado responsableCE;
+
     protected CambioEstadoDocumentacion() {
     }
 
-    public CambioEstadoDocumentacion(EstadoDocumentacion estado, LocalDateTime fechaHoraActual) {
+    public CambioEstadoDocumentacion(EstadoDocumentacion estado, LocalDateTime fechaHoraActual,
+                                     Empleado empleadoLogueado) {
         this.fechaHoraInicio = fechaHoraActual;
         this.estado = estado;
+        this.responsableCE = empleadoLogueado;
     }
 
     public boolean sosActual() {
@@ -50,5 +56,9 @@ public class CambioEstadoDocumentacion {
 
     public LocalDateTime getFechaHoraFin() {
         return fechaHoraFin;
+    }
+
+    public Empleado getResponsableCE() {
+        return responsableCE;
     }
 }

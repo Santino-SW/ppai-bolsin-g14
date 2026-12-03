@@ -1,9 +1,8 @@
 package ar.edu.utn.frc.dsi.bolsines.state;
 
 /**
- * Patrón State · <<ConcreteState>>. No participa del CU 28: existe para registrar el historial de la
- * documentación y como destino de otras transiciones. Sus transiciones pertenecen a otros casos de uso
- * (CU 9, 15, 17, 19, 20, 21, 27) y siguen la misma estructura que EnBolsinEnviado.
+ * Patrón State · <<ConcreteState>>. No participa del CU 28. Estado final: no sale ninguna transición,
+ * así que no redefine nada (cualquier evento cae en la excepción de EstadoDocumentacion).
  */
 public class DeBaja extends EstadoDocumentacion {
 

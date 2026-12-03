@@ -1,22 +1,18 @@
 package ar.edu.utn.frc.dsi.bolsines.soporte;
 
 import ar.edu.utn.frc.dsi.bolsines.entity.Bolsin;
-import ar.edu.utn.frc.dsi.bolsines.entity.CambioEstadoDocumentacion;
 import ar.edu.utn.frc.dsi.bolsines.entity.ComisionMedica;
 import ar.edu.utn.frc.dsi.bolsines.entity.DetalleRemito;
 import ar.edu.utn.frc.dsi.bolsines.entity.Documentacion;
+import ar.edu.utn.frc.dsi.bolsines.entity.Empleado;
 import ar.edu.utn.frc.dsi.bolsines.entity.Estado;
 import ar.edu.utn.frc.dsi.bolsines.entity.Remito;
 import ar.edu.utn.frc.dsi.bolsines.entity.TipoDocumento;
 import ar.edu.utn.frc.dsi.bolsines.repository.BolsinRepository;
 import ar.edu.utn.frc.dsi.bolsines.repository.ComisionMedicaRepository;
+import ar.edu.utn.frc.dsi.bolsines.repository.EmpleadoRepository;
 import ar.edu.utn.frc.dsi.bolsines.repository.EstadoRepository;
 import ar.edu.utn.frc.dsi.bolsines.repository.TipoDocumentoRepository;
-import ar.edu.utn.frc.dsi.bolsines.state.EnBolsinEnviado;
-import ar.edu.utn.frc.dsi.bolsines.state.EnBolsinSaliente;
-import ar.edu.utn.frc.dsi.bolsines.state.EnRemito;
-import ar.edu.utn.frc.dsi.bolsines.state.EstadoDocumentacion;
-import ar.edu.utn.frc.dsi.bolsines.state.Registrada;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,17 +32,20 @@ public class DatosIniciales implements CommandLineRunner {
     private final ComisionMedicaRepository comisiones;
     private final TipoDocumentoRepository tipos;
     private final BolsinRepository bolsines;
+    private final EmpleadoRepository empleados;
 
     private final Map<String, Estado> estadoPorClave = new HashMap<>();
+    private final Map<String, Empleado> encargadoPorCM = new HashMap<>();
     private int numeroDocumentacion;
     private int numeroRemito;
 
     public DatosIniciales(EstadoRepository estados, ComisionMedicaRepository comisiones,
-                          TipoDocumentoRepository tipos, BolsinRepository bolsines) {
+                          TipoDocumentoRepository tipos, BolsinRepository bolsines, EmpleadoRepository empleados) {
         this.estados = estados;
         this.comisiones = comisiones;
         this.tipos = tipos;
         this.bolsines = bolsines;
+        this.empleados = empleados;
     }
 
     @Override
@@ -54,6 +53,9 @@ public class DatosIniciales implements CommandLineRunner {
     public void run(String... args) {
         if (estados.count() == 0) {
             cargar();
+        } else if (empleados.count() == 0) {
+            // Base creada con una versión anterior (sin Empleado): se vuelven a cargar los datos de prueba.
+            reiniciar();
         }
     }
 
@@ -62,6 +64,8 @@ public class DatosIniciales implements CommandLineRunner {
         bolsines.deleteAll();
         bolsines.flush();
         tipos.deleteAll();
+        empleados.deleteAll();
+        empleados.flush();
         comisiones.deleteAll();
         estados.deleteAll();
         estados.flush();
@@ -70,6 +74,7 @@ public class DatosIniciales implements CommandLineRunner {
 
     private void cargar() {
         estadoPorClave.clear();
+        encargadoPorCM.clear();
         numeroDocumentacion = 1000;
         numeroRemito = 500;
 
@@ -93,6 +98,13 @@ public class DatosIniciales implements CommandLineRunner {
                 "San Martín 780, Mendoza", "cm.mendoza@organismo.gob.ar", "0261 429-3000"));
         ComisionMedica villaMaria = comisiones.save(new ComisionMedica("VMA", "Comisión Médica Villa María",
                 "Mendoza 1100, Villa María", "cm.villamaria@organismo.gob.ar", "0353 453-4000"));
+
+        // Un Encargado de Bolsines por comisión médica (el "usuario logueado" de la demostración)
+        encargado("Martín", "Pérez", "mperez@organismo.gob.ar", central);
+        encargado("Laura", "Gómez", "lgomez@organismo.gob.ar", cordoba);
+        encargado("Diego", "Fernández", "dfernandez@organismo.gob.ar", rosario);
+        encargado("Carla", "Sosa", "csosa@organismo.gob.ar", mendoza);
+        encargado("Pablo", "Ríos", "prios@organismo.gob.ar", villaMaria);
 
         TipoDocumento expediente = tipos.save(new TipoDocumento("Expediente", "Expediente administrativo"));
         TipoDocumento dictamen = tipos.save(new TipoDocumento("Dictamen", "Dictamen médico"));
@@ -189,14 +201,19 @@ public class DatosIniciales implements CommandLineRunner {
         return estadoPorClave.get(ambito + "|" + nombre);
     }
 
+    private void encargado(String nombre, String apellido, String email, ComisionMedica cm) {
+        encargadoPorCM.put(cm.getCodigo(), empleados.save(new Empleado(nombre, apellido, email, cm)));
+    }
+
     private Bolsin bolsin(int numero, double peso, int precinto, ComisionMedica origen, ComisionMedica destino,
                           boolean enviado) {
         LocalDateTime creado = LocalDateTime.now().minusDays(4).withNano(0);
+        Empleado responsable = encargadoPorCM.get(origen.getCodigo());
         Bolsin bolsin = new Bolsin(numero, creado, peso, precinto, origen, destino);
-        bolsin.actualizarEstado(estado(Estado.AMBITO_BOLSIN, "Creado"), creado);
-        bolsin.actualizarEstado(estado(Estado.AMBITO_BOLSIN, "Cerrado"), creado.plusHours(3));
+        bolsin.actualizarEstado(estado(Estado.AMBITO_BOLSIN, "Creado"), creado, responsable);
+        bolsin.actualizarEstado(estado(Estado.AMBITO_BOLSIN, "Cerrado"), creado.plusHours(3), responsable);
         if (enviado) {
-            bolsin.actualizarEstado(estado(Estado.AMBITO_BOLSIN, "Enviado"), creado.plusDays(1));
+            bolsin.actualizarEstado(estado(Estado.AMBITO_BOLSIN, "Enviado"), creado.plusDays(1), responsable);
         }
         return bolsin;
     }
@@ -208,26 +225,21 @@ public class DatosIniciales implements CommandLineRunner {
         return remito;
     }
 
-    /** Arma el historial de la documentación hasta "En bolsín enviado" (o "En bolsín saliente"). */
+    /**
+     * Lleva la documentación hasta "En bolsín enviado" (o "En bolsín saliente") con las transiciones de
+     * la máquina de estados, a través del Context: new() -> asignarARemito() -> agregarABolsin() ->
+     * registrarRetiro().
+     */
     private void doc(Remito remito, String asunto, TipoDocumento tipo, ComisionMedica origen, boolean enviado) {
         LocalDateTime registrada = LocalDateTime.now().minusDays(5).withNano(0);
-        Documentacion documentacion = new Documentacion(++numeroDocumentacion, asunto, registrada, tipo, origen);
-        historial(documentacion, new Registrada(), registrada, registrada.plusHours(2));
-        historial(documentacion, new EnRemito(), registrada.plusHours(2), registrada.plusDays(1));
+        Empleado responsable = encargadoPorCM.get(origen.getCodigo());
+        Documentacion documentacion = new Documentacion(++numeroDocumentacion, asunto, registrada, tipo, origen,
+                registrada, responsable);
+        documentacion.asignarARemito(registrada.plusHours(2), responsable);
+        documentacion.agregarABolsin(registrada.plusDays(1), responsable);
         if (enviado) {
-            historial(documentacion, new EnBolsinSaliente(), registrada.plusDays(1), registrada.plusDays(2));
-            historial(documentacion, new EnBolsinEnviado(), registrada.plusDays(2), null);
-        } else {
-            historial(documentacion, new EnBolsinSaliente(), registrada.plusDays(1), null);
+            documentacion.registrarRetiro(registrada.plusDays(2), responsable);
         }
         remito.agregarDetalle(new DetalleRemito(documentacion));
-    }
-
-    private void historial(Documentacion documentacion, EstadoDocumentacion estado, LocalDateTime inicio,
-                           LocalDateTime fin) {
-        CambioEstadoDocumentacion cambio = new CambioEstadoDocumentacion(estado, inicio);
-        cambio.setFechaHoraFin(fin);
-        documentacion.agregarCambioEstado(cambio);
-        documentacion.setEstado(estado);
     }
 }

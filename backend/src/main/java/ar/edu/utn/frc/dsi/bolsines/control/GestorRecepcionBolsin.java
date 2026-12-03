@@ -14,10 +14,11 @@ import ar.edu.utn.frc.dsi.bolsines.entity.Bolsin;
 import ar.edu.utn.frc.dsi.bolsines.entity.ComisionMedica;
 import ar.edu.utn.frc.dsi.bolsines.entity.DetalleRemito;
 import ar.edu.utn.frc.dsi.bolsines.entity.Documentacion;
+import ar.edu.utn.frc.dsi.bolsines.entity.Empleado;
 import ar.edu.utn.frc.dsi.bolsines.entity.Estado;
 import ar.edu.utn.frc.dsi.bolsines.entity.Remito;
 import ar.edu.utn.frc.dsi.bolsines.repository.BolsinRepository;
-import ar.edu.utn.frc.dsi.bolsines.repository.ComisionMedicaRepository;
+import ar.edu.utn.frc.dsi.bolsines.repository.EmpleadoRepository;
 import ar.edu.utn.frc.dsi.bolsines.repository.EstadoRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -50,12 +51,13 @@ public class GestorRecepcionBolsin {
 
     private final BolsinRepository bolsinRepository;
     private final EstadoRepository estadoRepository;
-    private final ComisionMedicaRepository comisionMedicaRepository;
+    private final EmpleadoRepository empleadoRepository;
     private final InterfazEmail interfazEmail;
 
     // Atributos del diagrama de clases de diseño
     private LocalDateTime fechaHoraActual;
     private Bolsin bolsinSeleccionado;
+    private Empleado empleadoLogueado;
 
     // Datos elegidos en los pasos anteriores a la confirmación (realización de análisis)
     private ComisionMedica cmUsuarioLogueado;
@@ -64,10 +66,10 @@ public class GestorRecepcionBolsin {
     private String areaDestino;
 
     public GestorRecepcionBolsin(BolsinRepository bolsinRepository, EstadoRepository estadoRepository,
-                                 ComisionMedicaRepository comisionMedicaRepository, InterfazEmail interfazEmail) {
+                                 EmpleadoRepository empleadoRepository, InterfazEmail interfazEmail) {
         this.bolsinRepository = bolsinRepository;
         this.estadoRepository = estadoRepository;
-        this.comisionMedicaRepository = comisionMedicaRepository;
+        this.empleadoRepository = empleadoRepository;
         this.interfazEmail = interfazEmail;
     }
 
@@ -76,21 +78,28 @@ public class GestorRecepcionBolsin {
     @Transactional(readOnly = true)
     public InicioResponse nuevaRecepcionBolsin(String codigoCMUsuarioLogueado) {
         limpiarSeleccion();
-        this.cmUsuarioLogueado = buscarCMUsuarioLogueado(codigoCMUsuarioLogueado);
+        this.empleadoLogueado = buscarEmpleadoLogueado(codigoCMUsuarioLogueado);
+        this.cmUsuarioLogueado = empleadoLogueado.getCM();
         List<BolsinResponse> bolsines = buscarBolsinesEnviados().stream().map(this::mostrarDatosBolsin).toList();
-        return new InicioResponse(cmUsuarioLogueado.getNombre(), cmUsuarioLogueado.esCentral(), bolsines);
+        return new InicioResponse(cmUsuarioLogueado.getNombre(), cmUsuarioLogueado.esCentral(),
+                empleadoLogueado.getNombreCompleto(), bolsines);
     }
 
-    private ComisionMedica buscarCMUsuarioLogueado(String codigo) {
-        if (codigo == null || codigo.isBlank()) {
+    /**
+     * No se implementa el inicio de sesión (CU 5): para la demostración el usuario logueado es el
+     * Encargado de Bolsines asignado a la comisión médica elegida.
+     */
+    private Empleado buscarEmpleadoLogueado(String codigoCM) {
+        if (codigoCM == null || codigoCM.isBlank()) {
             throw new ReglaNegocioException(HttpStatus.BAD_REQUEST, "No hay una comisión médica seleccionada.");
         }
-        for (ComisionMedica cm : comisionMedicaRepository.findAll()) {
-            if (cm.tenesCodigo(codigo.trim())) {
-                return cm;
+        for (Empleado empleado : empleadoRepository.findAll()) {
+            if (empleado.getCM().tenesCodigo(codigoCM.trim())) {
+                return empleado;
             }
         }
-        throw new ReglaNegocioException(HttpStatus.NOT_FOUND, "No se encuentra la comisión médica " + codigo + ".");
+        throw new ReglaNegocioException(HttpStatus.NOT_FOUND,
+                "No hay un empleado logueado en la comisión médica " + codigoCM + ".");
     }
 
     private List<Bolsin> buscarBolsinesEnviados() {
@@ -263,7 +272,8 @@ public class GestorRecepcionBolsin {
         ResultadoRecepcionResponse resultado = new ResultadoRecepcionResponse(true,
                 "La recepción del bolsín N° " + bolsinSeleccionado.getNumeroBolsin() + " se registró con éxito.",
                 bolsinSeleccionado.getNumeroBolsin(), bolsinSeleccionado.getNombreEstadoActual(),
-                fechaHoraActual.format(FORMATO_FECHA_HORA), buscarRemitos(bolsinSeleccionado), notificaciones);
+                fechaHoraActual.format(FORMATO_FECHA_HORA), empleadoLogueado.getNombreCompleto(),
+                buscarRemitos(bolsinSeleccionado), notificaciones);
         finCU();
         return resultado;
     }
@@ -283,7 +293,7 @@ public class GestorRecepcionBolsin {
         if (recibidoEnCMDestino == null) {
             throw new IllegalStateException("No está parametrizado el estado Recibido en CM destino.");
         }
-        bolsinSeleccionado.actualizarEstado(recibidoEnCMDestino, fechaHoraActual);
+        bolsinSeleccionado.actualizarEstado(recibidoEnCMDestino, fechaHoraActual, empleadoLogueado);
     }
 
     /**
@@ -329,16 +339,16 @@ public class GestorRecepcionBolsin {
         this.fechaHoraActual = getFechaHora();
         switch (opcionSeleccionada) {
             case OPCION_CONTENIDO_IGUAL ->
-                    bolsinSeleccionado.actualizarEstadoDocumentacion(fechaHoraActual);
+                    bolsinSeleccionado.actualizarEstadoDocumentacion(fechaHoraActual, empleadoLogueado);
             case OPCION_NO_SE_RECIBE_TODA ->
                     bolsinSeleccionado.actualizarEstadoDocumentacionNoRecibida(documentacionSeleccionada,
-                            fechaHoraActual);
+                            fechaHoraActual, empleadoLogueado);
             case OPCION_NO_CORRESPONDE_AL_DESTINO ->
                     bolsinSeleccionado.actualizarEstadoDocumentacionRechazada(documentacionSeleccionada,
-                            fechaHoraActual);
+                            fechaHoraActual, empleadoLogueado);
             case OPCION_REDIRIGIR_A_OTRA_AREA ->
                     bolsinSeleccionado.actualizarEstadoDocumentacionParaRedirigir(documentacionSeleccionada,
-                            areaDestino, fechaHoraActual);
+                            areaDestino, fechaHoraActual, empleadoLogueado);
             default -> throw new IllegalStateException("Opción de recepción desconocida.");
         }
     }
@@ -385,7 +395,7 @@ public class GestorRecepcionBolsin {
         this.areaDestino = null;
         return new ResultadoRecepcionResponse(false,
                 "No se registró la recepción. Puede seleccionar nuevamente la opción de recepción.",
-                bolsin.getNumeroBolsin(), bolsin.getNombreEstadoActual(), null, List.of(), List.of());
+                bolsin.getNumeroBolsin(), bolsin.getNombreEstadoActual(), null, null, List.of(), List.of());
     }
 
     /** Observación 1: el EB puede cancelar el caso de uso cuando lo decida. */
@@ -396,6 +406,7 @@ public class GestorRecepcionBolsin {
     private void finCU() {
         limpiarSeleccion();
         this.cmUsuarioLogueado = null;
+        this.empleadoLogueado = null;
     }
 
     private void limpiarSeleccion() {

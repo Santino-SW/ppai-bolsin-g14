@@ -3,7 +3,7 @@ package ar.edu.utn.frc.dsi.bolsines.soporte;
 import ar.edu.utn.frc.dsi.bolsines.control.GestorRecepcionBolsin;
 import ar.edu.utn.frc.dsi.bolsines.dto.Dtos.ComisionMedicaResponse;
 import ar.edu.utn.frc.dsi.bolsines.dto.Dtos.MensajeResponse;
-import ar.edu.utn.frc.dsi.bolsines.repository.ComisionMedicaRepository;
+import ar.edu.utn.frc.dsi.bolsines.repository.EmpleadoRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,22 +17,23 @@ import java.util.List;
 @RequestMapping("/api/demo")
 public class SoporteDemoController {
 
-    private final ComisionMedicaRepository comisiones;
+    private final EmpleadoRepository empleados;
     private final DatosIniciales datosIniciales;
     private final GestorRecepcionBolsin gestor;
 
-    public SoporteDemoController(ComisionMedicaRepository comisiones, DatosIniciales datosIniciales,
+    public SoporteDemoController(EmpleadoRepository empleados, DatosIniciales datosIniciales,
                                  GestorRecepcionBolsin gestor) {
-        this.comisiones = comisiones;
+        this.empleados = empleados;
         this.datosIniciales = datosIniciales;
         this.gestor = gestor;
     }
 
-    /** Comisiones médicas para simular "la CM del usuario logueado". */
+    /** Comisiones médicas con su Encargado de Bolsines, para simular "el usuario logueado". */
     @GetMapping("/comisiones")
     public List<ComisionMedicaResponse> comisiones() {
-        return comisiones.findAll().stream()
-                .map(cm -> new ComisionMedicaResponse(cm.getCodigo(), cm.getNombre()))
+        return empleados.findAll().stream()
+                .map(e -> new ComisionMedicaResponse(e.getCM().getCodigo(), e.getCM().getNombre(),
+                        e.getNombreCompleto()))
                 .toList();
     }
 

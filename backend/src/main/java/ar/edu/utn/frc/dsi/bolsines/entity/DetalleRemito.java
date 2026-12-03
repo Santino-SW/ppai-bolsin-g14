@@ -30,24 +30,24 @@ public class DetalleRemito {
     }
 
     /** Flujo principal (diagrama de secuencia): delega en la documentación. */
-    public void aceptarDocumentacion(LocalDateTime fechaActual) {
-        documentacion.aceptar(fechaActual);
+    public void aceptarDocumentacion(LocalDateTime fechaActual, Empleado empleadoLogueado) {
+        documentacion.aceptar(fechaActual, empleadoLogueado);
     }
 
     /** A3: la documentación no llegó en el bolsín. */
-    public void noRecibirDocumentacion(LocalDateTime fechaActual) {
-        documentacion.noRecibir(fechaActual);
+    public void noRecibirDocumentacion(LocalDateTime fechaActual, Empleado empleadoLogueado) {
+        documentacion.noRecibir(fechaActual, empleadoLogueado);
     }
 
     /** A4: la documentación no corresponde a la CM destino. */
-    public void rechazarDocumentacion(LocalDateTime fechaActual) {
-        documentacion.rechazar(fechaActual);
+    public void rechazarDocumentacion(LocalDateTime fechaActual, Empleado empleadoLogueado) {
+        documentacion.rechazar(fechaActual, empleadoLogueado);
     }
 
     /** A5: la documentación se redirige a un área de la CMC. */
-    public void redirigirDocumentacion(LocalDateTime fechaActual, String area) {
+    public void redirigirDocumentacion(LocalDateTime fechaActual, String area, Empleado empleadoLogueado) {
         this.areaCMCDestino = area;
-        documentacion.redirigir(fechaActual);
+        documentacion.redirigir(fechaActual, empleadoLogueado);
     }
 
     public boolean esDeAlgunaDocumentacion(List<Integer> numeros) {

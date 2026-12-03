@@ -55,12 +55,19 @@ class RegistrarRecepcionBolsinTest {
             Map<String, String> estados = new HashMap<>();
             Bolsin b = bolsines.findAll().stream().filter(x -> x.esTuNumero(numeroBolsin)).findFirst().orElseThrow();
             estados.put("bolsin", b.getNombreEstadoActual());
+            var cambiosBolsin = b.getCambioEstado();
+            var ultimoBolsin = cambiosBolsin.get(cambiosBolsin.size() - 1).getResponsableCE();
+            estados.put("responsable bolsin", ultimoBolsin == null ? null : ultimoBolsin.getNombreCompleto());
             for (Remito r : b.getRemitos()) {
                 estados.put("remito " + r.getNumero(), r.getEstado().getDescripcion());
                 for (DetalleRemito d : r.getDetalleRemito()) {
                     estados.put("doc " + d.getDocumentacion().getNumero(), d.getDocumentacion().getNombreEstadoActual());
                     estados.put("historial " + d.getDocumentacion().getNumero(),
                             String.valueOf(d.getDocumentacion().getHistorialCambioEstado().size()));
+                    var historial = d.getDocumentacion().getHistorialCambioEstado();
+                    var responsable = historial.get(historial.size() - 1).getResponsableCE();
+                    estados.put("responsable " + d.getDocumentacion().getNumero(),
+                            responsable == null ? null : responsable.getNombreCompleto());
                 }
             }
             return estados;
@@ -85,6 +92,8 @@ class RegistrarRecepcionBolsinTest {
         assertEquals("Recibida y aceptada", e.get("doc 1002"));
         assertEquals("Recibida y aceptada", e.get("doc 1003"));
         assertEquals("5", e.get("historial 1001"), "Registrada, En remito, Saliente, Enviado, Aceptada");
+        assertEquals("Laura Gómez", e.get("responsable 1001"), "el Encargado de Bolsines logueado (CM Córdoba)");
+        assertEquals("Laura Gómez", e.get("responsable bolsin"));
     }
 
     @Test

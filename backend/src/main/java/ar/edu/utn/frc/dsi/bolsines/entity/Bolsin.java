@@ -58,12 +58,12 @@ public class Bolsin {
     // ---------------------------------------------------------------- Cambio de estado (sin State)
 
     /** Cierra el cambio de estado actual y crea uno nuevo con el estado recibido. */
-    public void actualizarEstado(Estado nuevoEstado, LocalDateTime fechaHora) {
+    public void actualizarEstado(Estado nuevoEstado, LocalDateTime fechaHora, Empleado empleadoLogueado) {
         CambioEstadoBolsin actual = buscarCambioEstadoActual();
         if (actual != null) {
             actual.setFechaHoraFin(fechaHora);
         }
-        cambioEstado.add(new CambioEstadoBolsin(fechaHora, nuevoEstado));
+        cambioEstado.add(new CambioEstadoBolsin(fechaHora, nuevoEstado, empleadoLogueado));
     }
 
     private CambioEstadoBolsin buscarCambioEstadoActual() {
@@ -78,31 +78,33 @@ public class Bolsin {
     // ---------------------------------------------------------------- Documentación (entra al State)
 
     /** Flujo principal: loop [mientras haya remitos] -> actualizarEstadoDoc(fecha). */
-    public void actualizarEstadoDocumentacion(LocalDateTime fechaActual) {
+    public void actualizarEstadoDocumentacion(LocalDateTime fechaActual, Empleado empleadoLogueado) {
         for (Remito r : remito) {
-            r.actualizarEstadoDoc(fechaActual);
+            r.actualizarEstadoDoc(fechaActual, empleadoLogueado);
         }
     }
 
     /** A3: No se recibe toda la documentación. */
-    public void actualizarEstadoDocumentacionNoRecibida(List<Integer> noRecibidas, LocalDateTime fechaActual) {
+    public void actualizarEstadoDocumentacionNoRecibida(List<Integer> noRecibidas, LocalDateTime fechaActual,
+                                                       Empleado empleadoLogueado) {
         for (Remito r : remito) {
-            r.actualizarEstadoDocNoRecibida(noRecibidas, fechaActual);
+            r.actualizarEstadoDocNoRecibida(noRecibidas, fechaActual, empleadoLogueado);
         }
     }
 
     /** A4: Existe documentación que no corresponde al destino. */
-    public void actualizarEstadoDocumentacionRechazada(List<Integer> rechazadas, LocalDateTime fechaActual) {
+    public void actualizarEstadoDocumentacionRechazada(List<Integer> rechazadas, LocalDateTime fechaActual,
+                                                      Empleado empleadoLogueado) {
         for (Remito r : remito) {
-            r.actualizarEstadoDocRechazada(rechazadas, fechaActual);
+            r.actualizarEstadoDocRechazada(rechazadas, fechaActual, empleadoLogueado);
         }
     }
 
     /** A5: La documentación se debe redirigir a otra área. */
     public void actualizarEstadoDocumentacionParaRedirigir(List<Integer> aRedirigir, String area,
-                                                          LocalDateTime fechaActual) {
+                                                          LocalDateTime fechaActual, Empleado empleadoLogueado) {
         for (Remito r : remito) {
-            r.actualizarEstadoDocParaRedirigir(aRedirigir, area, fechaActual);
+            r.actualizarEstadoDocParaRedirigir(aRedirigir, area, fechaActual, empleadoLogueado);
         }
     }
 

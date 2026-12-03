@@ -46,41 +46,44 @@ public class Remito {
     }
 
     /** Flujo principal: loop [mientras haya detalles de remito] -> aceptarDocumentacion(fecha). */
-    public void actualizarEstadoDoc(LocalDateTime fechaActual) {
+    public void actualizarEstadoDoc(LocalDateTime fechaActual, Empleado empleadoLogueado) {
         for (DetalleRemito detalle : detalleRemito) {
-            detalle.aceptarDocumentacion(fechaActual);
+            detalle.aceptarDocumentacion(fechaActual, empleadoLogueado);
         }
     }
 
     /** A3: la documentación marcada no se recibió; el resto se acepta. */
-    public void actualizarEstadoDocNoRecibida(List<Integer> noRecibidas, LocalDateTime fechaActual) {
+    public void actualizarEstadoDocNoRecibida(List<Integer> noRecibidas, LocalDateTime fechaActual,
+                                             Empleado empleadoLogueado) {
         for (DetalleRemito detalle : detalleRemito) {
             if (detalle.esDeAlgunaDocumentacion(noRecibidas)) {
-                detalle.noRecibirDocumentacion(fechaActual);
+                detalle.noRecibirDocumentacion(fechaActual, empleadoLogueado);
             } else {
-                detalle.aceptarDocumentacion(fechaActual);
+                detalle.aceptarDocumentacion(fechaActual, empleadoLogueado);
             }
         }
     }
 
     /** A4: la documentación marcada no corresponde al destino; el resto se acepta. */
-    public void actualizarEstadoDocRechazada(List<Integer> rechazadas, LocalDateTime fechaActual) {
+    public void actualizarEstadoDocRechazada(List<Integer> rechazadas, LocalDateTime fechaActual,
+                                             Empleado empleadoLogueado) {
         for (DetalleRemito detalle : detalleRemito) {
             if (detalle.esDeAlgunaDocumentacion(rechazadas)) {
-                detalle.rechazarDocumentacion(fechaActual);
+                detalle.rechazarDocumentacion(fechaActual, empleadoLogueado);
             } else {
-                detalle.aceptarDocumentacion(fechaActual);
+                detalle.aceptarDocumentacion(fechaActual, empleadoLogueado);
             }
         }
     }
 
     /** A5: la documentación marcada se redirige a un área de la CMC; el resto se acepta. */
-    public void actualizarEstadoDocParaRedirigir(List<Integer> aRedirigir, String area, LocalDateTime fechaActual) {
+    public void actualizarEstadoDocParaRedirigir(List<Integer> aRedirigir, String area, LocalDateTime fechaActual,
+                                                 Empleado empleadoLogueado) {
         for (DetalleRemito detalle : detalleRemito) {
             if (detalle.esDeAlgunaDocumentacion(aRedirigir)) {
-                detalle.redirigirDocumentacion(fechaActual, area);
+                detalle.redirigirDocumentacion(fechaActual, area, empleadoLogueado);
             } else {
-                detalle.aceptarDocumentacion(fechaActual);
+                detalle.aceptarDocumentacion(fechaActual, empleadoLogueado);
             }
         }
     }

@@ -28,7 +28,8 @@ public final class Dtos {
     public record BolsinResponse(Integer numeroBolsin, String cmOrigen, String numeroPrecinto) {
     }
 
-    public record InicioResponse(String comisionMedica, boolean esCentral, List<BolsinResponse> bolsines) {
+    public record InicioResponse(String comisionMedica, boolean esCentral, String empleadoLogueado,
+                                 List<BolsinResponse> bolsines) {
     }
 
     public record DocumentacionResponse(Integer numero, String asunto, String tipoDocumento, String estado,
@@ -54,11 +55,11 @@ public final class Dtos {
     }
 
     public record ResultadoRecepcionResponse(boolean registrado, String mensaje, Integer numeroBolsin,
-                                             String estadoBolsin, String fechaHora,
+                                             String estadoBolsin, String fechaHora, String responsable,
                                              List<RemitoResponse> remitos, List<NotificacionResponse> notificaciones) {
     }
 
-    public record ComisionMedicaResponse(String codigo, String nombre) {
+    public record ComisionMedicaResponse(String codigo, String nombre, String empleado) {
     }
 
     public record MensajeResponse(String mensaje) {

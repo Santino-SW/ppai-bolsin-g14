@@ -21,12 +21,16 @@ public class CambioEstadoBolsin {
     @ManyToOne(optional = false)
     private Estado estado;
 
+    @ManyToOne
+    private Empleado responsableCE;
+
     protected CambioEstadoBolsin() {
     }
 
-    public CambioEstadoBolsin(LocalDateTime fechaHoraInicio, Estado estado) {
+    public CambioEstadoBolsin(LocalDateTime fechaHoraInicio, Estado estado, Empleado empleadoLogueado) {
         this.fechaHoraInicio = fechaHoraInicio;
         this.estado = estado;
+        this.responsableCE = empleadoLogueado;
     }
 
     public boolean sosActual() {
@@ -47,5 +51,9 @@ public class CambioEstadoBolsin {
 
     public LocalDateTime getFechaHoraFin() {
         return fechaHoraFin;
+    }
+
+    public Empleado getResponsableCE() {
+        return responsableCE;
     }
 }
